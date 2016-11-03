@@ -1,101 +1,64 @@
-%define rpmrelease %{nil}
 
-### Work-around the fact that OpenSUSE/SLES _always_ defined both :-/
-%if 0%{?sles_version} == 0
-%undefine sles_version
-%endif
-
-Summary: Relax-and-Recover is a Linux disaster recovery and system migration tool
-Name: rear
-Version: 1.17.2
-Release: 1%{?rpmrelease}%{?dist}
-License: GPLv3
-Group: Applications/File
-URL: http://relax-and-recover.org/
+Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
+Name:       rear
+Version:    1.17.2
+Release:    6%{?dist}
+License:    GPLv3
+Group:      Applications/File
+URL:        http://relax-and-recover.org/
 
 # as GitHub stopped with download section we need to go back to Sourceforge for downloads
-Source: https://sourceforge.net/projects/rear/files/rear/1.17/%{version}/rear-%{version}.tar.gz
-
-BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
-
-BuildArch: noarch
+Source0:    https://sourceforge.net/projects/rear/files/rear/1.17/%{version}/rear-%{version}.tar.gz
+Source1:    36_teaming.sh
+Patch0:     rear-grep-fix.patch
+Patch1:     rear-teaming-interface.patch
+BuildRoot:  %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 ### Dependencies on all distributions
-Requires: binutils
-Requires: ethtool
-Requires: gzip
-Requires: iputils
-Requires: parted
-Requires: tar
-Requires: openssl
-Requires: gawk
-Requires: attr
+Requires:   binutils
+Requires:   ethtool
+Requires:   gzip
+Requires:   iputils
+Requires:   parted
+Requires:   tar
+Requires:   openssl
+Requires:   gawk
+Requires:   attr
 
 ### If you require NFS, you may need the below packages
-#Requires: nfsclient portmap rpcbind
+#Requires:  nfsclient portmap rpcbind
 
 ### We drop LSB requirements because it pulls in too many dependencies
 ### The OS is hardcoded in /etc/rear/os.conf instead
-#Requires: redhat-lsb
+#Requires:  redhat-lsb
 
 ### Required for Bacula/MySQL support
-#Requires: bacula-mysql
+#Requires:  bacula-mysql
 
 ### Required for OBDR
-#Requires: lsscsi sg3_utils
+#Requires:  lsscsi sg3_utils
 
 ### Optional requirement
-#Requires: cfg2html
+#Requires:  cfg2html
 
-%ifarch %ix86 x86_64
-Requires: syslinux
+%ifarch x86_64 i686
+Requires:   syslinux
 %endif
 %ifarch ppc ppc64
-Requires: yaboot
+Requires:   yaboot
 %endif
 
-%if %{?suse_version:1}0
-Requires: iproute2
-### recent SuSE versions have an extra nfs-client package
-### and switched to genisoimage/wodim
-%if 0%{?suse_version} >= 1020
-Requires: genisoimage
-%else
-Requires: mkisofs
-%endif
-###
-#%if %{!?sles_version:1}0
-#Requires: lsb
-#%endif
-%endif
-
-%if %{?mandriva_version:1}0
-Requires: iproute2
-### Mandriva switched from 2008 away from mkisofs,
-### and as a specialty call the package cdrkit-genisoimage!
-%if 0%{?mandriva_version} >= 2008
-Requires: cdrkit-genisoimage
-%else
-Requires: mkisofs
-%endif
-#Requires: lsb
-%endif
-
-### On RHEL/Fedora the genisoimage packages provides mkisofs
-%if %{?centos_version:1}%{?fedora_version:1}%{?rhel_version:1}0
-Requires: crontabs
-Requires: iproute
-Requires: mkisofs
-#Requires: redhat-lsb
-%endif
+Requires:   crontabs
+Requires:   iproute
+Requires:   mkisofs
 
 # mingetty is not available anymore with RHEL 7 (use agetty instead via systemd)
 # Note that CentOS also has %rhel defined so there is no need to use %centos
 %if 0%{?rhel} && 0%{?rhel} > 6
-Requires: util-linux
+Requires:   util-linux
 %else
-Requires: mingetty
-Requires: util-linux
+Requires:   mingetty
+Requires:   util-linux
 %endif
 
 ### The rear-snapshot package is no more
@@ -130,51 +93,14 @@ fi
 %prep
 %setup -q 
 
+%patch0 -p1
+%patch1 -p1
+
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
 ### Add a specific os.conf so we do not depend on LSB dependencies
 %{?fedora:echo -e "OS_VENDOR=Fedora\nOS_VERSION=%{?fedora}" >etc/rear/os.conf}
-%{?mdkversion:echo -e "OS_VENDOR=Mandriva\nOS_VERSION=%{distro_rel}" >etc/rear/os.conf}
 %{?rhel:echo -e "OS_VENDOR=RedHatEnterpriseServer\nOS_VERSION=%{?rhel}" >etc/rear/os.conf}
-#%{?sles_version:echo -e "OS_VENDOR=SUSE_LINUX\nOS_VERSION=%{?sles_version}" >etc/rear/os.conf}
-#%{?suse_version:echo -e "OS_VENDOR=SUSE_LINUX\nOS_VERSION=%{?suse_version}" >etc/rear/os.conf}
-%if 0%{?suse_version} == 1110
-# SLE 11
-OS_VERSION="11"
-%endif
-%if 0%{?suse_version} == 1130
-# openSUSE 11.3
-OS_VERSION="11.3"
-%endif
-%if 0%{?suse_version} == 1140
-# openSUSE 11.4
-OS_VERSION="11.4"
-%endif
-%if 0%{?suse_version} == 1210
-# openSUSE 12.1
-OS_VERSION="12.1"
-%endif
-%if 0%{?suse_version} == 1220
-# openSUSE 12.2
-OS_VERSION="12.2"
-%endif
-%if 0%{?suse_version} == 1230
-# openSUSE 12.3
-OS_VERSION="12.3"
-%endif
-%if 0%{?suse_version} == 1310
-# openSUSE 13.1
-OS_VERSION="13.1"
-%endif
-%if 0%{?suse_version} == 1315
-# SLE 12
-OS_VERSION="12"
-%endif
-%if 0%{?suse_version} == 1320
-# openSUSE 13.2
-OS_VERSION="13.2"
-%endif
-%{?suse_version:echo -e "OS_VENDOR=SUSE_LINUX\nOS_VERSION=$OS_VERSION" >etc/rear/os.conf}
 
 %build
 
@@ -183,7 +109,7 @@ OS_VERSION="13.2"
 %{__make} install DESTDIR="%{buildroot}"
 %{__install} -Dp -m0644 rear.cron %{buildroot}%{_sysconfdir}/cron.d/rear
 #%{__install} -Dp -m0644 etc/udev/rules.d/62-rear-usb.rules %{buildroot}%{_sysconfdir}/udev/rules.d/62-rear-usb.rules
-
+cp %{SOURCE1} %{buildroot}%{_datadir}/rear/rescue/GNU/Linux/36_teaming.sh
 %clean
 %{__rm} -rf %{buildroot}
 
@@ -199,6 +125,27 @@ OS_VERSION="13.2"
 %{_sbindir}/rear
 
 %changelog
+* Tue Jul 19 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-6
+- Replace experimental grep -P with grep -E
+Resolves: #1290205
+
+* Wed Mar 23 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-5
+- Remove backuped patched files
+Related: #1283930
+
+* Wed Mar 23 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-4
+- Rear recovery over teaming interface will not work
+Resolves: #1283930
+
+* Tue Mar 08 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-3
+- Replace experimental grep -P with grep -E
+Resolves: #1290205
+
+* Tue Feb 23 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-2
+- rear does not require syslinux
+- changing to arch package so that syslinux is installed
+- Resolves: #1283927
+
 * Mon Sep 14 2015 Petr Hracek <phracek@redhat.com> - 1.17.2-1
 - New upstream release 1.17.2
 Related: #1059196
