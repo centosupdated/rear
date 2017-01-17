@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    1.17.2
-Release:    6%{?dist}
+Release:    7%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -12,6 +12,7 @@ Source0:    https://sourceforge.net/projects/rear/files/rear/1.17/%{version}/rea
 Source1:    36_teaming.sh
 Patch0:     rear-grep-fix.patch
 Patch1:     rear-teaming-interface.patch
+Patch2:     uuid_xfs.patch
 BuildRoot:  %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
 ### Dependencies on all distributions
@@ -95,6 +96,7 @@ fi
 
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -125,6 +127,10 @@ cp %{SOURCE1} %{buildroot}%{_datadir}/rear/rescue/GNU/Linux/36_teaming.sh
 %{_sbindir}/rear
 
 %changelog
+* Tue Dec 13 2016 Jakub Mazanek <jmazanek@redhat.com> - 1.17.2-7
+- Correcting UUID creation on xfs filesystem
+Resolves: #1404167
+
 * Tue Jul 19 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-6
 - Replace experimental grep -P with grep -E
 Resolves: #1290205
