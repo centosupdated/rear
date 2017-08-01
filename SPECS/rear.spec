@@ -1,26 +1,17 @@
 
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
-Version:    1.17.2
-Release:    9%{?dist}
+Version:    2.00
+Release:    2%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
 
 # as GitHub stopped with download section we need to go back to Sourceforge for downloads
-Source0:    https://sourceforge.net/projects/rear/files/rear/1.17/%{version}/rear-%{version}.tar.gz
-Source1:    36_teaming.sh
-Source2:    31_include_cap_uitls.sh
-Source3:    51_set_capabilities.sh
-Source4:    61_save_capabilities.sh
-Patch0:     rear-grep-fix.patch
-Patch1:     rear-teaming-interface.patch
-Patch2:     uuid_xfs.patch
-Patch3:     0002-Changed-BACKUP_CAP-to-NETFS_RESTORE_CAPABILITIES.patch
-Patch4:     0003-Added-knowledge-about-NVME-SSD-disks-in-script-20_pa.patch
-Patch5:     0004-correcting-variable-name-and-making-it-an-array.patch
-Patch6:     is_true.patch
-Patch7:     rearbin.patch
+Source0:    https://sourceforge.net/projects/rear/files/rear/2.00/%{version}/rear-%{version}.tar.gz
+#Patch0: 0001-Added-PRE-POST-backup-scripts-in-order-to-be-able-to.patch
+#Patch1: 0002-Solved-error-with-exit-tasks-on-PRE-POST-backup-scri.patch
+#Patch2: 0003-Added-some-explanation-of-PRE-POST-backup-scripts-in.patch
 BuildRoot:  %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -102,16 +93,10 @@ if [ $1 -gt 1 ] ; then
 fi
 
 %prep
-%setup -q 
-#touch usr/share/rear/prep/GNU/Linux/31_include_cap_uitls.sh
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1 
+%setup 
+#%patch0 -p1
+#%patch1 -p1
+#%patch2 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -126,10 +111,6 @@ echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >re
 %{__make} install DESTDIR="%{buildroot}"
 %{__install} -Dp -m0644 rear.cron %{buildroot}%{_sysconfdir}/cron.d/rear
 #%{__install} -Dp -m0644 etc/udev/rules.d/62-rear-usb.rules %{buildroot}%{_sysconfdir}/udev/rules.d/62-rear-usb.rules
-cp %{SOURCE1} %{buildroot}%{_datadir}/rear/rescue/GNU/Linux/36_teaming.sh
-cp %{SOURCE2} %{buildroot}%{_datadir}/rear/prep/GNU/Linux/31_include_cap_uitls.sh
-cp %{SOURCE3} %{buildroot}%{_datadir}/rear/restore/NETFS/default/51_set_capabilities.sh
-cp %{SOURCE4} %{buildroot}%{_datadir}/rear/rescue/NETFS/default/61_save_capabilities.sh
 %clean
 %{__rm} -rf %{buildroot}
 
@@ -145,14 +126,13 @@ cp %{SOURCE4} %{buildroot}%{_datadir}/rear/rescue/NETFS/default/61_save_capabili
 %{_sbindir}/rear
 
 %changelog
-* Wed Jan 25 2017 Jakub Mazanek <jmazanek@redhat.com> - 1.17.2-8
-- Adding backup of Linux capabilities
-- Adding knowledge about NVME disks
-Resolves: #1434519
+* Wed May 17 2017 Jakub Mazanek <jmazanek@redhat.com> - 2.00-2
+- Excluding Archs s390 and s390x
+- Related #1355667
 
-* Tue Dec 13 2016 Jakub Mazanek <jmazanek@redhat.com> - 1.17.2-7
-- Correcting UUID creation on xfs filesystem
-Resolves: #1404167
+* Mon Feb 20 2017 Jakub Mazanek <jmazanek@redhat.com> - 2.00-1
+- Rebase to version 2.00 
+- Resolves #1355667
 
 * Tue Jul 19 2016 Petr Hracek <phracek@redhat.com> - 1.17.2-6
 - Replace experimental grep -P with grep -E
