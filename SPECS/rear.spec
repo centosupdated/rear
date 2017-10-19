@@ -2,13 +2,14 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.00
-Release:    2%{?dist}
+Release:    3%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
 
 # as GitHub stopped with download section we need to go back to Sourceforge for downloads
 Source0:    https://sourceforge.net/projects/rear/files/rear/2.00/%{version}/rear-%{version}.tar.gz
+Patch0:  pr-1481.patch
 #Patch0: 0001-Added-PRE-POST-backup-scripts-in-order-to-be-able-to.patch
 #Patch1: 0002-Solved-error-with-exit-tasks-on-PRE-POST-backup-scri.patch
 #Patch2: 0003-Added-some-explanation-of-PRE-POST-backup-scripts-in.patch
@@ -94,7 +95,7 @@ fi
 
 %prep
 %setup 
-#%patch0 -p1
+%patch0 -p1
 #%patch1 -p1
 #%patch2 -p1
 
@@ -126,6 +127,10 @@ echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >re
 %{_sbindir}/rear
 
 %changelog
+* Wed Sep 13 2017 Pavel Cahyna <pcahyna@redhat.com> - 2.00-3
+- Fix rear mkrescue on systems w/o UEFI. Upstream PR#1481 issue#1478
+- Resolves: #1479002
+
 * Wed May 17 2017 Jakub Mazanek <jmazanek@redhat.com> - 2.00-2
 - Excluding Archs s390 and s390x
 - Related #1355667
