@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.00
-Release:    4%{?dist}
+Release:    5%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -10,10 +10,12 @@ URL:        http://relax-and-recover.org/
 # as GitHub stopped with download section we need to go back to Sourceforge for downloads
 Source0:    https://sourceforge.net/projects/rear/files/rear/2.00/%{version}/rear-%{version}.tar.gz
 Patch0:  pr-1481.patch
-Patch1:  rear-bz1532676-pr1685.patch
+Patch2:  rear-bz1532676-pr1685.patch
 #Patch0: 0001-Added-PRE-POST-backup-scripts-in-order-to-be-able-to.patch
 #Patch1: 0002-Solved-error-with-exit-tasks-on-PRE-POST-backup-scri.patch
 #Patch2: 0003-Added-some-explanation-of-PRE-POST-backup-scripts-in.patch
+Patch3:  bz1506231.patch
+
 BuildRoot:  %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -97,8 +99,9 @@ fi
 %prep
 %setup 
 %patch0 -p1
-%patch1 -p1
-#%patch2 -p1
+#%patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -128,6 +131,12 @@ echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >re
 %{_sbindir}/rear
 
 %changelog
+* Fri Feb 16 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.00-5
+- Ensure that NetBackup is started automatically upon recovery (PR#1544)
+  Also do not kill daemons spawned by sysinit.service at the service's end
+  (PR#1610, applies to NetBackup and also to dhclient)
+  Resolves #1506231
+
 * Fri Jan 12 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.00-4
 - cd to the correct directory before md5sum to fix BACKUP_INTEGRITY_CHECK.
   Upstream PR#1685, bz1532676
