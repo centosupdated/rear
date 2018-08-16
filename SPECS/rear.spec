@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.00
-Release:    6%{?dist}
+Release:    7%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -17,6 +17,7 @@ Patch2:  rear-bz1532676-pr1685.patch
 #Patch2: 0003-Added-some-explanation-of-PRE-POST-backup-scripts-in.patch
 Patch3:  bz1506231.patch
 Patch4:  rear-bz1492177-warning.patch
+Patch5:  rear-bz1571266-pr1383.patch
 
 BuildRoot:  %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 ExcludeArch: s390x
@@ -105,6 +106,7 @@ fi
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -134,6 +136,11 @@ echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >re
 %{_sbindir}/rear
 
 %changelog
+* Fri Jul 13 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.00-7
+- Backport upstream PR1383: Allow backup to be stored in ISO for ppc64/ppc64le
+  Includes also commit 30099a98fdc1eab6373bc3682929bc4b9c09b54b.
+  Resolves: #1596182
+
 * Wed Feb 14 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.00-6
 - Ensure that NetBackup is started automatically upon recovery (PR#1544)
   Also do not kill daemons spawned by sysinit.service at the service's end
