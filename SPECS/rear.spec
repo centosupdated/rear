@@ -1,29 +1,20 @@
 
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
-Version:    2.00
-Release:    7%{?dist}
+Version:    2.4
+Release:    2%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
 
-# as GitHub stopped with download section we need to go back to Sourceforge for downloads
-Source0:    https://sourceforge.net/projects/rear/files/rear/2.00/%{version}/rear-%{version}.tar.gz
-Patch0:  pr-1481.patch
-Patch1:  rear-bz1388653-pr1418.patch
-Patch2:  rear-bz1532676-pr1685.patch
-#Patch0: 0001-Added-PRE-POST-backup-scripts-in-order-to-be-able-to.patch
-#Patch1: 0002-Solved-error-with-exit-tasks-on-PRE-POST-backup-scri.patch
-#Patch2: 0003-Added-some-explanation-of-PRE-POST-backup-scripts-in.patch
-Patch3:  bz1506231.patch
+Source0:    https://github.com/rear/rear/archive/%{version}.tar.gz#/rear-%{version}.tar.gz
 Patch4:  rear-bz1492177-warning.patch
-Patch5:  rear-bz1571266-pr1383.patch
 
-BuildRoot:  %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 ExcludeArch: s390x
 ExcludeArch: s390
 
 ### Dependencies on all distributions
+BuildRequires:   asciidoc
 Requires:   binutils
 Requires:   ethtool
 Requires:   gzip
@@ -33,6 +24,7 @@ Requires:   tar
 Requires:   openssl
 Requires:   gawk
 Requires:   attr
+Requires:   bc
 
 ### If you require NFS, you may need the below packages
 #Requires:  nfsclient portmap rpcbind
@@ -85,7 +77,7 @@ Currently Relax-and-Recover supports various boot media (incl. ISO, PXE,
 OBDR tape, USB or eSATA storage), a variety of network protocols (incl.
 sftp, ftp, http, nfs, cifs) as well as a multitude of backup strategies
 (incl.  IBM TSM, HP DataProtector, Symantec NetBackup, EMC NetWorker,
-Bacula, Bareos, rsync).
+Bacula, Bareos, BORG, Duplicity, rsync).
 
 Relax-and-Recover was designed to be easy to set up, requires no maintenance
 and is there to assist when disaster strikes. Its setup-and-forget nature
@@ -101,12 +93,7 @@ fi
 
 %prep
 %setup 
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
 %patch4 -p1
-%patch5 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -115,18 +102,23 @@ echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >re
 %{?rhel:echo -e "OS_VENDOR=RedHatEnterpriseServer\nOS_VERSION=%{?rhel}" >etc/rear/os.conf}
 
 %build
+# asciidoc writes a timestamp to files it produces, based on the last
+# modified date of the source file, but is sensible to the timezone.
+# This makes the results differ according to the timezone of the build machine
+# and spurious changes will be seen.
+# Set the timezone to UTC as a workaround.
+# https://wiki.debian.org/ReproducibleBuilds/TimestampsInDocumentationGeneratedByAsciidoc
+TZ=UTC %{__make} -C doc
 
 %install
 %{__rm} -rf %{buildroot}
 %{__make} install DESTDIR="%{buildroot}"
 %{__install} -Dp -m0644 rear.cron %{buildroot}%{_sysconfdir}/cron.d/rear
 #%{__install} -Dp -m0644 etc/udev/rules.d/62-rear-usb.rules %{buildroot}%{_sysconfdir}/udev/rules.d/62-rear-usb.rules
-%clean
-%{__rm} -rf %{buildroot}
 
 %files
 %defattr(-, root, root, 0755)
-%doc AUTHORS COPYING README.adoc doc/*.txt
+%doc MAINTAINERS COPYING README.adoc doc/*.txt doc/user-guide/relax-and-recover-user-guide.html
 %doc %{_mandir}/man8/rear.8*
 %config(noreplace) %{_sysconfdir}/cron.d/rear
 %config(noreplace) %{_sysconfdir}/rear/
@@ -136,10 +128,12 @@ echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >re
 %{_sbindir}/rear
 
 %changelog
-* Fri Jul 13 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.00-7
-- Backport upstream PR1383: Allow backup to be stored in ISO for ppc64/ppc64le
-  Includes also commit 30099a98fdc1eab6373bc3682929bc4b9c09b54b.
-  Resolves: #1596182
+* Wed Jul 18 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.4-2
+- Build and install the HTML user guide. #1418459
+
+* Wed Jun 27 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.4-1
+- Rebase to version 2.4, drop patches integrated upstream
+  Resolves #1534646 #1484051 #1498828 #1571266 #1496518
 
 * Wed Feb 14 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.00-6
 - Ensure that NetBackup is started automatically upon recovery (PR#1544)
