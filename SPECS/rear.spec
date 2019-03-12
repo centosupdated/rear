@@ -2,13 +2,18 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    2%{?dist}
+Release:    4%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
 
 Source0:    https://github.com/rear/rear/archive/%{version}.tar.gz#/rear-%{version}.tar.gz
 Patch4:  rear-bz1492177-warning.patch
+Patch8:  rear-bz1652828-bz1652853.patch
+Patch10: rear-bz1639705.patch
+Patch11: rear-bz1653214.patch
+Patch12: rear-bz1659137.patch
+Patch14: rear-bz1672938.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -94,6 +99,11 @@ fi
 %prep
 %setup 
 %patch4 -p1
+%patch8 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch14 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -128,6 +138,15 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Tue Feb 26 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-4
+- Apply upstream PR2034 (multipath optimizations for lots of devices)
+
+* Thu Jan 03 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-3
+- Backport fixes for upstream bugs 1974 and 1975
+- Apply upstream PR1954 (record permanent MAC address for bond members)
+- Apply upstream PR2004 (support for custom network interface naming)
+- Backport fix for upstream bug 1926 (support for LACP bonding and teaming)
+
 * Wed Jul 18 2018 Pavel Cahyna <pcahyna@redhat.com> - 2.4-2
 - Build and install the HTML user guide. #1418459
 
