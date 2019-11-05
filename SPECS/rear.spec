@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    8%{?dist}
+Release:    10%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -20,6 +20,7 @@ Patch12: rear-bz1659137.patch
 patch13: rear-bz1663515.patch
 Patch14: rear-bz1672938.patch
 Patch15: rear-bz1685166.patch
+Patch16: rear-bz1655956.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -116,6 +117,7 @@ fi
 %patch13 -p1
 %patch14 -p1
 %patch15 -p1
+%patch16 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -149,6 +151,16 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Tue Jun  4 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-10
+- Apply upstream patch PR1993
+  Automatically exclude $BUILD_DIR from the backup
+  Resolves: rhbz1677733
+
+* Mon Jun  3 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-9
+- Update fix for bz#1657725. Previous fix was not correct, bootlist was still
+  invoked only with one partition argument due to incorrect array expansion.
+  See upstream PR2096, 2097, 2098.
+
 * Tue May 28 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-8
 - Apply upstream PR2065 (record permanent MAC address for team members)
   Resolves: rhbz1685178

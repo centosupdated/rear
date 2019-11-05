@@ -1,5 +1,5 @@
 diff --git a/usr/share/rear/finalize/Linux-ppc64le/680_install_PPC_bootlist.sh b/usr/share/rear/finalize/Linux-ppc64le/680_install_PPC_bootlist.sh
-index bf1db404..49480f38 100644
+index bf1db404..3a07580a 100644
 --- a/usr/share/rear/finalize/Linux-ppc64le/680_install_PPC_bootlist.sh
 +++ b/usr/share/rear/finalize/Linux-ppc64le/680_install_PPC_bootlist.sh
 @@ -9,9 +9,12 @@ if grep -q "PowerNV" /proc/cpuinfo || grep -q "emulated by qemu" /proc/cpuinfo ;
@@ -42,8 +42,8 @@ index bf1db404..49480f38 100644
  fi
 +
 +if [[ ${#boot_list[@]} -gt 0 ]]; then
-+    LogPrint "Set LPAR bootlist to '${boot_list[@]}'"
-+    bootlist -m normal $boot_list
++    LogPrint "Set LPAR bootlist to '${boot_list[*]}'"
++    bootlist -m normal "${boot_list[@]}"
 +    LogPrintIfError "Unable to set bootlist. You will have to start in SMS to set it up manually."
 +fi
 +
