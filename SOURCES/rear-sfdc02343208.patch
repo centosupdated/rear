@@ -1,0 +1,17 @@
+diff -up rear-2.4/usr/share/rear/finalize/Fedora/i386/550_rebuild_initramfs.sh.sfdc02343208 rear-2.4/usr/share/rear/finalize/Fedora/i386/550_rebuild_initramfs.sh
+--- rear-2.4/usr/share/rear/finalize/Fedora/i386/550_rebuild_initramfs.sh.sfdc02343208	2019-04-09 09:14:05.000000000 +0200
++++ rear-2.4/usr/share/rear/finalize/Fedora/i386/550_rebuild_initramfs.sh	2019-04-09 09:14:53.000000000 +0200
+@@ -65,6 +65,7 @@ WITH_INITRD_MODULES=$( printf '%s\n' ${I
+ 
+ mount -t proc none $TARGET_FS_ROOT/proc
+ mount -t sysfs none $TARGET_FS_ROOT/sys
++mount -o bind /run $TARGET_FS_ROOT/run
+ 
+ # Recreate any initrd or initramfs image under $TARGET_FS_ROOT/boot/ with new drivers
+ # Images ignored:
+@@ -109,4 +110,4 @@ and decide yourself, whether the system
+     fi
+ done
+ 
+-umount $TARGET_FS_ROOT/proc $TARGET_FS_ROOT/sys
++umount $TARGET_FS_ROOT/proc $TARGET_FS_ROOT/sys $TARGET_FS_ROOT/run

@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    10%{?dist}
+Release:    11%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -21,7 +21,11 @@ Patch15: rear-bz1685166.patch
 Patch16: rear-bz1655956.patch
 Patch17: rear-bz1732328.patch
 Patch18: rear-bz1726982.patch
+Patch19: rear-bz1693608.patch
 Patch20: rear-bz1700807.patch
+Patch21: rear-bz1711123.patch
+Patch22: rear-bz1692575.patch
+Patch23: rear-sfdc02343208.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -119,7 +123,11 @@ fi
 %patch16 -p1
 %patch17 -p1
 %patch18 -p1
+%patch19 -p1
 %patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -154,10 +162,24 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
-* Tue Aug 27 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-10
+* Tue Aug 27 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-11
 - Apply upstream PR2122: add additional NBU library path to fix support for
   NetBackup 8.
   Resolves: rhbz1700807
+- Apply upstream PR212: Be safe against empty docker_root_dir (issue 1989)
+  Resolves: rhbz1711123, where ReaR can not create a backup in rescue mode,
+  because it thinks that the Docker daemon is running and hits the problem
+  with empty docker_root_dir.
+- Apply upstream PR2223 and commit 36cf20e to avoid an empty string in the
+  list of users to clone, which can lead to bash overflow with lots of users
+  and groups per user and to wrong passwd/group files in the rescue system.
+  Resolves: rhbz1692575
+- Backport of Upstream fix for issue 2035: /run is not mounted in the rescue
+  chroot, which causes LVM to hang, especially if rebuilding initramfs.
+  Resolves: rhbz1697815
+- Backport upstream PR 2218: avoid keeping build dir on errors
+  by default when used noninteractively
+  Resolves: rhbz1693608
 
 * Wed Jul 31 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-9
 - Apply upstream PR2173 - Cannot restore using Bacula method
