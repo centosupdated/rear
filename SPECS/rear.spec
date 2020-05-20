@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    11%{?dist}
+Release:    12%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -26,6 +26,7 @@ Patch20: rear-bz1700807.patch
 Patch21: rear-bz1711123.patch
 Patch22: rear-bz1692575.patch
 Patch23: rear-sfdc02343208.patch
+Patch24: rear-bz1726043.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -128,6 +129,7 @@ fi
 %patch21 -p1
 %patch22 -p1
 %patch23 -p1
+%patch24 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -162,6 +164,10 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Mon Apr 20 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-12
+- Apply upstream PR2346: Have '-iso-level 3' option also for ppc64le
+  Resolves: rhbz1726043
+
 * Tue Aug 27 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-11
 - Apply upstream PR2122: add additional NBU library path to fix support for
   NetBackup 8.
