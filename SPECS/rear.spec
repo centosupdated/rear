@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    12%{?dist}
+Release:    16%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -29,6 +29,9 @@ Patch21: rear-bz1711123.patch
 Patch22: rear-bz1692575.patch
 Patch23: rear-sfdc02343208.patch
 Patch24: rear-bz1737042.patch
+Patch25: rear-bz1743303-rubrik.patch
+Patch26: rear-bz1729502-ppc64-iso-level.patch
+Patch27: rear-bz1843809-skip-longhorn.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -134,6 +137,9 @@ fi
 %patch22 -p1
 %patch23 -p1
 %patch24 -p1
+%patch25 -p1
+%patch26 -p1
+%patch27 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -167,6 +173,22 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Thu Jun 04 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-16
+- Apply upstream PR2373: Skip Longhorn Engine replica devices
+  Resolves: rhbz1843809
+
+* Mon Jun 01 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-15
+- Apply upstream PR2346: Have '-iso-level 3' option also for ppc64le
+  Resolves: rhbz1729502
+
+* Mon Jun 01 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-14
+- Backport remaining Rubrik related patches.
+  Related: rhbz1743303
+
+* Thu May 21 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-13
+- Backport upstream PR #2249 to add support for Rubrik backup method.
+  Resolves: rhbz1743303
+
 * Mon Dec 16 2019 Pavel Cahyna <pcahyna@redhat.com> - 2.4-12
 - Backport upstream PR #2293 to use grub-mkstandalone instead of
   grub-mkimage for UEFI (ISO image and GRUB_RESCUE image generation).
