@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    16%{?dist}
+Release:    17%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -173,6 +173,10 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Mon Aug 10 2020 Pavel Cahyna <pcahyna@redhat.com> - 2.4-17
+- Update the Rubrik patch to include complete PR2445
+  Resolves: rhbz1867696
+
 * Thu Jun 04 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-16
 - Apply upstream PR2373: Skip Longhorn Engine replica devices
   Resolves: rhbz1843809
