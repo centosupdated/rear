@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    16%{?dist}
+Release:    18%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -32,6 +32,9 @@ Patch24: rear-bz1737042.patch
 Patch25: rear-bz1743303-rubrik.patch
 Patch26: rear-bz1729502-ppc64-iso-level.patch
 Patch27: rear-bz1843809-skip-longhorn.patch
+Patch28: rear-bz1882060.patch
+Patch29: rear-bz1832394.patch
+Patch30: rear-sfdc02772301.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -140,8 +143,11 @@ fi
 %patch25 -p1
 %patch26 -p1
 %patch27 -p1
+%patch28 -p1
+%patch29 -p1
+%patch30 -p1
 
-echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
+echo "30 1 * * * root test -f /var/lib/rear/layout/disklayout.conf && /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
 ### Add a specific os.conf so we do not depend on LSB dependencies
 %{?fedora:echo -e "OS_VENDOR=Fedora\nOS_VERSION=%{?fedora}" >etc/rear/os.conf}
@@ -173,6 +179,22 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Mon Jan 11 2021 Vitezslav Crhonek <vcrhonek@redhat.com> - 2.4-18
+- Fix typo in default.conf
+  Resolves: #1882060
+- Modify the cron command to avoid an e-mail with error message after
+  ReaR is installed but not properly configured when the cron command
+  is triggered for the first time
+  Resolves: #1729499
+- Backport upstream code related to LUKS2 support
+  Resolves: #1832394
+- Changes for NetBackup (NBU) support, upstream PR2544
+  Resolves: #1898080
+
+* Mon Aug 10 2020 Pavel Cahyna <pcahyna@redhat.com> - 2.4-17
+- Update the Rubrik patch to include complete PR2445
+  Resolves: rhbz1867696
+
 * Thu Jun 04 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-16
 - Apply upstream PR2373: Skip Longhorn Engine replica devices
   Resolves: rhbz1843809
