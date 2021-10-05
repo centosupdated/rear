@@ -2,42 +2,23 @@
 
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
-Version:    2.4
-Release:    18%{?dist}
+Version:    2.6
+Release:    3%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
 
 Source0:    https://github.com/rear/rear/archive/%{version}.tar.gz#/rear-%{version}.tar.gz
 Patch4:  rear-bz1492177-warning.patch
-Patch6:  rear-rhbz1610638.patch
-Patch7:  rear-rhbz1610647.patch
-Patch8:  rear-bz1652828-bz1652853.patch
-Patch9:  rear-bz1631183.patch
-Patch10: rear-bz1639705.patch
-Patch11: rear-bz1653214.patch
-Patch12: rear-bz1659137.patch
-patch13: rear-bz1663515.patch
-Patch14: rear-bz1672938.patch
-Patch15: rear-bz1685166.patch
-Patch16: rear-bz1655956.patch
-Patch17: rear-bz1732328.patch
-Patch18: rear-bz1726982.patch
-Patch19: rear-bz1693608.patch
-Patch20: rear-bz1700807.patch
-Patch21: rear-bz1711123.patch
-Patch22: rear-bz1692575.patch
-Patch23: rear-sfdc02343208.patch
-Patch24: rear-bz1737042.patch
-Patch25: rear-bz1743303-rubrik.patch
-Patch26: rear-bz1729502-ppc64-iso-level.patch
-Patch27: rear-bz1843809-skip-longhorn.patch
-Patch28: rear-bz1882060.patch
 Patch29: rear-bz1832394.patch
 Patch30: rear-sfdc02772301.patch
-
-ExcludeArch: s390x
-ExcludeArch: s390
+Patch31: rear-bz1945869.patch
+Patch32: rear-bz1958247.patch
+Patch33: rear-bz1930662.patch
+Patch34: rear-asciidoc.patch
+Patch35: rear-bz1983013.patch
+Patch36: rear-bz1993296.patch
+Patch37: rear-bz1747468.patch
 
 ### Dependencies on all distributions
 BuildRequires:   asciidoc
@@ -51,6 +32,8 @@ Requires:   openssl
 Requires:   gawk
 Requires:   attr
 Requires:   bc
+Requires:   file
+Requires:   dhcp-client
 
 ### If you require NFS, you may need the below packages
 #Requires:  nfsclient portmap rpcbind
@@ -73,6 +56,13 @@ Requires:   syslinux
 %endif
 %ifarch ppc ppc64
 Requires:   yaboot
+%endif
+
+%ifarch ppc ppc64 ppc64le
+# Called by grub2-install (except on PowerNV)
+Requires:   /usr/sbin/ofpathname
+# Needed to make PowerVM LPARs bootable
+Requires:   /usr/sbin/bootlist
 %endif
 
 Requires:   crontabs
@@ -121,31 +111,15 @@ fi
 %prep
 %setup 
 %patch4 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
-%patch27 -p1
-%patch28 -p1
 %patch29 -p1
 %patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch34 -p1
+%patch35 -p1
+%patch36 -p1
+%patch37 -p1
 
 echo "30 1 * * * root test -f /var/lib/rear/layout/disklayout.conf && /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -179,6 +153,39 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Mon Aug 30 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.6-3
+- Add patch for better handling of thin pools and other LV types not supported
+  by vgcfgrestore
+  Resolves: rhbz1747468
+
+* Mon Aug 16 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.6-2
+- Fix multipath performance regression in 2.6, introduced by upstream PR #2299.
+  Resolves: rhbz1993296
+
+* Sat Aug  7 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.6-1
+- Rebase to upstream release 2.6 and drop unneded patches.
+  Add S/390 support.
+  Resolves: rhbz1983003, rhbz1988493, rhbz1868421
+- Add missing dependencies on dhcp-client (see #1926451), file
+- Patch documents to be compatible with asciidoc,
+  we don't have asciidoctor
+- On POWER add bootlist & ofpathname to the list of required programs
+  conditionally (bootlist only if running under PowerVM, ofpathname
+  always except on PowerNV) - upstream PR2665, add them to package
+  dependencies
+  Resolves: rhbz1983013
+
+* Tue May 11 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.4-19
+- Backport PR2608:
+  Fix setting boot path in case of UEFI partition (ESP) on MD RAID
+  Resolves: rhbz1945869
+- Backport PR2625
+  Prevents accidental backup removal in case of errors
+  Resolves: rhbz1958247
+- Fix rsync error and option handling
+  Fixes metadata storage when rsync user is not root
+  Resolves: rhbz1930662
+
 * Mon Jan 11 2021 Vitezslav Crhonek <vcrhonek@redhat.com> - 2.4-18
 - Fix typo in default.conf
   Resolves: #1882060
