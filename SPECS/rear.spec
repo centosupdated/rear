@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    13%{?dist}
+Release:    15%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -28,6 +28,13 @@ Patch22: rear-bz1692575.patch
 Patch23: rear-sfdc02343208.patch
 Patch24: rear-bz1726043.patch
 Patch25: rear-bz1842984-skip-longhorn.patch
+Patch30: rear-sfdc02772301.patch
+Patch31: rear-bz1945869.patch
+Patch32: rear-bz1958247.patch
+Patch33: rear-bz1930662.patch
+Patch35: rear-bz1983013.patch
+Patch38: rear-bz1983000.patch
+Patch39: rear-pr2675.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -66,6 +73,13 @@ Requires:   syslinux
 %endif
 %ifarch ppc ppc64
 Requires:   yaboot
+%endif
+
+%ifarch ppc ppc64 ppc64le
+# Called by grub2-install (except on PowerNV)
+Requires:   /usr/sbin/ofpathname
+# Needed to make PowerVM LPARs bootable
+Requires:   /usr/sbin/bootlist
 %endif
 
 Requires:   crontabs
@@ -132,6 +146,13 @@ fi
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
+%patch30 -p1
+%patch31 -p1
+%patch32 -p1
+%patch33 -p1
+%patch35 -p1
+%patch38 -p1
+%patch39 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -166,6 +187,27 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Thu Dec 16 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.4-15
+- Backport PR2608:
+  Fix setting boot path in case of UEFI partition (ESP) on MD RAID
+  Resolves: rhbz1945869
+- Backport PR2625 & 2675
+  Prevents accidental backup removal in case of errors
+  Resolves: rhbz1843585
+- Fix rsync error and option handling
+  Fixes metadata storage when rsync user is not root
+  Resolves: rhbz1947064
+- Changes for NetBackup (NBU) support, upstream PR2544
+  Resolves: rhbz2031833
+- On POWER add bootlist & ofpathname to the list of required programs
+  conditionally (bootlist only if running under PowerVM, ofpathname
+  always except on PowerNV) - upstream PR2665, add them to package
+  dependencies
+  Resolves: rhbz1983008
+- On POWER mount /sys in the chroot, otherwise ofpathname does not work
+  and we risk ending up with not instlaling the bootloader properly
+  Resolves: rhbz1983000
+
 * Thu Jun 04 2020 Václav Doležal <vdolezal@redhat.com> - 2.4-13
 - Apply upstream PR2373: Skip Longhorn Engine replica devices
   Resolves: rhbz1842984
