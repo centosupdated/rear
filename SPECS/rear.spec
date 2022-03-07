@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.6
-Release:    3%{?dist}
+Release:    4%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -19,6 +19,10 @@ Patch34: rear-asciidoc.patch
 Patch35: rear-bz1983013.patch
 Patch36: rear-bz1993296.patch
 Patch37: rear-bz1747468.patch
+Patch38: rear-bz2049091.patch
+Patch39: rear-pr2675.patch
+Patch40: rear-bz2048454.patch
+Patch41: rear-bz2035939.patch
 
 ### Dependencies on all distributions
 BuildRequires:   asciidoc
@@ -67,8 +71,10 @@ Requires:   /usr/sbin/bootlist
 
 Requires:   crontabs
 Requires:   iproute
-#Requires:   mkisofs
+# No ISO image support on s390x (may change when we add support for LPARs)
+%ifnarch s390x
 Requires:   xorriso
+%endif
 
 # mingetty is not available anymore with RHEL 7 (use agetty instead via systemd)
 # Note that CentOS also has rhel defined so there is no need to use centos
@@ -120,6 +126,10 @@ fi
 %patch35 -p1
 %patch36 -p1
 %patch37 -p1
+%patch38 -p1
+%patch39 -p1
+%patch40 -p1
+%patch41 -p1
 
 echo "30 1 * * * root test -f /var/lib/rear/layout/disklayout.conf && /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -153,6 +163,14 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Sun Feb 27 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-4
+- Apply PR2675 to fix leftover temp dir bug (introduced in backported PR2625)
+- Apply PR2603 to ignore unused PV devices
+- Apply upstream PR2750 to avoid exclusion of wanted multipath devices
+- Remove unneeded xorriso dep on s390x (no ISO image support there)
+- Apply upstream PR2736 to add the EXCLUDE_{IP_ADDRESSES,NETWORK_INTERFACES}
+  options
+
 * Mon Aug 30 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.6-3
 - Add patch for better handling of thin pools and other LV types not supported
   by vgcfgrestore
