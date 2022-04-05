@@ -3,7 +3,7 @@
 
 Name: rear
 Version: 2.6
-Release: 8%{?dist}
+Release: 11%{?dist}
 Summary: Relax-and-Recover is a Linux disaster recovery and system migration tool
 URL: http://relax-and-recover.org/
 License: GPLv3
@@ -18,6 +18,17 @@ Patch0: 0001-skip-kernel-buildin-modules.patch
 Patch4:  rear-bz1492177-warning.patch
 Patch29: rear-bz1832394.patch
 Patch30: rear-sfdc02772301.patch
+Patch31: rear-bz1945869.patch
+Patch32: rear-bz1958247.patch
+Patch33: rear-bz1930662.patch
+Patch34: rear-tmpdir.patch
+Patch35: rear-bz1983013.patch
+Patch36: rear-bz1993296.patch
+Patch37: rear-bz1747468.patch
+Patch38: rear-bz2049091.patch
+Patch39: rear-pr2675.patch
+Patch40: rear-bz2048454.patch
+Patch41: rear-bz2035939.patch
 
 # rear contains only bash scripts plus documentation so that on first glance it could be "BuildArch: noarch"
 # but actually it is not "noarch" because it only works on those architectures that are explicitly supported.
@@ -31,6 +42,12 @@ ExclusiveArch: %ix86 x86_64 ppc ppc64 ppc64le ia64 s390x
 # see the GitHub issue https://github.com/rear/rear/issues/629
 %ifarch %ix86 x86_64
 Requires: syslinux
+%endif
+%ifarch ppc ppc64 ppc64le
+# Called by grub2-install (except on PowerNV)
+Requires:   /usr/sbin/ofpathname
+# Needed to make PowerVM LPARs bootable
+Requires:   /usr/sbin/bootlist
 %endif
 # In the end this should tell the user that rear is known to work only on ix86 x86_64 ppc ppc64 ppc64le ia64
 # and on ix86 x86_64 syslinux is explicitly required to make the bootable ISO image
@@ -53,7 +70,10 @@ Requires: gawk
 Requires: attr
 Requires: bc
 Requires: iproute
-Requires: xorriso
+# No ISO image support on s390x (may change when we add support for LPARs)
+%ifnarch s390x
+Requires:   xorriso
+%endif
 Requires: file
 Requires: dhcp-client
 %if 0%{?rhel}
@@ -127,6 +147,38 @@ install -m 0644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/
 
 #-- CHANGELOG -----------------------------------------------------------------#
 %changelog
+* Sun Feb 27 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-11
+- Apply PR2675 to fix leftover temp dir bug (introduced in backported PR2625)
+- Apply PR2603 to ignore unused PV devices
+- Apply upstream PR2750 to avoid exclusion of wanted multipath devices
+- Remove unneeded xorriso dep on s390x (no ISO image support there)
+- Apply upstream PR2736 to add the EXCLUDE_{IP_ADDRESSES,NETWORK_INTERFACES}
+  options
+- Add patch for better handling of thin pools and other LV types not supported
+  by vgcfgrestore
+
+* Mon Aug 16 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.6-10
+- Sync spec changes and downstream patches from RHEL 8 rear-2.6-2
+  - Fix multipath performance regression in 2.6, introduced by upstream PR #2299.
+    Resolves: rhbz1993296
+  - On POWER add bootlist & ofpathname to the list of required programs
+    conditionally (bootlist only if running under PowerVM, ofpathname
+    always except on PowerNV) - upstream PR2665, add them to package
+    dependencies
+    Resolves: rhbz1983013
+  - Backport PR2608:
+    Fix setting boot path in case of UEFI partition (ESP) on MD RAID
+    Resolves: rhbz1945869
+  - Backport PR2625
+    Prevents accidental backup removal in case of errors
+    Resolves: rhbz1958247
+  - Fix rsync error and option handling
+    Resolves: rhbz1930662
+
+* Wed Aug 11 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.6-9
+- Put TMPDIR on /var/tmp by default, otherwise it may lack space
+  RHBZ #1988420, upstream PR2664
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 2.6-8
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
