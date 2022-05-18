@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    15%{?dist}
+Release:    16%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -35,6 +35,7 @@ Patch33: rear-bz1930662.patch
 Patch35: rear-bz1983013.patch
 Patch38: rear-bz1983000.patch
 Patch39: rear-pr2675.patch
+Patch42: rear-bz2061521.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -153,6 +154,7 @@ fi
 %patch35 -p1
 %patch38 -p1
 %patch39 -p1
+%patch42 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -187,6 +189,9 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Tue Apr 26 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.4-16
+- Apply upstream PR2237 to include multipath disks in backup
+
 * Thu Dec 16 2021 Pavel Cahyna <pcahyna@redhat.com> - 2.4-15
 - Backport PR2608:
   Fix setting boot path in case of UEFI partition (ESP) on MD RAID
