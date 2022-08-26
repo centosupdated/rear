@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.6
-Release:    6%{?dist}
+Release:    7%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -28,6 +28,8 @@ Patch43: rear-bz2111049.patch
 Patch44: rear-bz2104005.patch
 Patch48: rear-bz2111059.patch
 Patch49: pxe-rsync-output.patch
+Patch50: rear-bz2119501.patch
+Patch51: rear-bz2120736.patch
 
 ### Dependencies on all distributions
 BuildRequires:   asciidoc
@@ -144,6 +146,8 @@ fi
 %patch44 -p1
 %patch48 -p1
 %patch49 -p1
+%patch50 -p1
+%patch51 -p1
 
 echo "30 1 * * * root test -f /var/lib/rear/layout/disklayout.conf && /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -177,6 +181,10 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Wed Aug 24 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-7
+- Avoid stderr message about irrelevant broken links
+- Changes for NetBackup (NBU) 9.x support
+
 * Tue Aug  9 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-6
 - Restore usr/share/rear/output/PXE/default/820_copy_to_net.sh
   removed in 2.4-19 with rsync refactor.
