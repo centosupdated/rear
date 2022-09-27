@@ -3,7 +3,7 @@
 
 Name: rear
 Version: 2.6
-Release: 11%{?dist}
+Release: 15%{?dist}
 Summary: Relax-and-Recover is a Linux disaster recovery and system migration tool
 URL: http://relax-and-recover.org/
 License: GPLv3
@@ -29,6 +29,17 @@ Patch38: rear-bz2049091.patch
 Patch39: rear-pr2675.patch
 Patch40: rear-bz2048454.patch
 Patch41: rear-bz2035939.patch
+Patch42: rear-bz2083272.patch
+Patch43: rear-bz2111049.patch
+Patch44: rear-bz2104005.patch
+Patch45: rear-bz2097437.patch
+Patch46: rear-bz2096916.patch
+Patch47: rear-bz2096900.patch
+Patch48: rear-bz2111059.patch
+Patch49: rsync-output.patch
+Patch50: rear-bz2119501.patch
+Patch51: rear-bz2120736.patch
+Patch52: rear-bz2117937.patch
 
 # rear contains only bash scripts plus documentation so that on first glance it could be "BuildArch: noarch"
 # but actually it is not "noarch" because it only works on those architectures that are explicitly supported.
@@ -42,6 +53,8 @@ ExclusiveArch: %ix86 x86_64 ppc ppc64 ppc64le ia64 s390x
 # see the GitHub issue https://github.com/rear/rear/issues/629
 %ifarch %ix86 x86_64
 Requires: syslinux
+# We need mkfs.vfat for recreating EFI System Partition
+Recommends: dosfstools
 %endif
 %ifarch ppc ppc64 ppc64le
 # Called by grub2-install (except on PowerNV)
@@ -147,6 +160,31 @@ install -m 0644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/
 
 #-- CHANGELOG -----------------------------------------------------------------#
 %changelog
+* Thu Aug 25 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-15
+- Exclude /etc/lvm/devices from the rescue system to work around a segfault
+  in lvm pvcreate
+
+* Wed Aug 24 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-14
+- Avoid stderr message about irrelevant broken links
+- Changes for NetBackup (NBU) 9.x support
+
+* Tue Aug  9 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-13
+- Backport PR2831 - rsync URL refactoring
+  fixes rsync OUTPUT_URL when different from BACKUP_URL
+
+* Mon Aug  8 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-12
+- Apply PR2795 to detect changes in system files between backup
+  and rescue image
+- Apply PR2808 to exclude dev/watchdog* from recovery system
+- Backport upstream PRs 2827 and 2839 to pass -y to lvcreate instead of one "y"
+  on stdin
+- Apply PR2811 to add the PRE/POST_RECOVERY_COMMANDS directives
+- Recommend dosfstools on x86_64, needed for EFI System Partition
+- Backport PR2825 to replace defunct mkinitrd with dracut
+- Apply PR2580 to load the nvram module in the rescue environment in order
+  to be able to set the boot order on ppc64le LPARs
+- Backport PR2822 to include the true vi executable in rescue ramdisk
+
 * Sun Feb 27 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-11
 - Apply PR2675 to fix leftover temp dir bug (introduced in backported PR2625)
 - Apply PR2603 to ignore unused PV devices
