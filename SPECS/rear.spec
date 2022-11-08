@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.6
-Release:    4%{?dist}
+Release:    7%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -23,6 +23,13 @@ Patch38: rear-bz2049091.patch
 Patch39: rear-pr2675.patch
 Patch40: rear-bz2048454.patch
 Patch41: rear-bz2035939.patch
+Patch42: rear-bz2083272.patch
+Patch43: rear-bz2111049.patch
+Patch44: rear-bz2104005.patch
+Patch48: rear-bz2111059.patch
+Patch49: pxe-rsync-output.patch
+Patch50: rear-bz2119501.patch
+Patch51: rear-bz2120736.patch
 
 ### Dependencies on all distributions
 BuildRequires:   asciidoc
@@ -56,7 +63,11 @@ Requires:   dhcp-client
 #Requires:  cfg2html
 
 %ifarch x86_64 i686
-Requires:   syslinux
+Requires: syslinux
+%endif
+%ifarch x86_64 i686 aarch64
+# We need mkfs.vfat for recreating EFI System Partition
+Recommends: dosfstools
 %endif
 %ifarch ppc ppc64
 Requires:   yaboot
@@ -130,6 +141,13 @@ fi
 %patch39 -p1
 %patch40 -p1
 %patch41 -p1
+%patch42 -p1
+%patch43 -p1
+%patch44 -p1
+%patch48 -p1
+%patch49 -p1
+%patch50 -p1
+%patch51 -p1
 
 echo "30 1 * * * root test -f /var/lib/rear/layout/disklayout.conf && /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -163,6 +181,24 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Wed Aug 24 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-7
+- Avoid stderr message about irrelevant broken links
+- Changes for NetBackup (NBU) 9.x support
+
+* Tue Aug  9 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-6
+- Restore usr/share/rear/output/PXE/default/820_copy_to_net.sh
+  removed in 2.4-19 with rsync refactor.
+  It is still needed to use a rsync OUTPUT_URL when OUTPUT=PXE and BACKUP=RSYNC
+
+* Mon Aug  8 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-5
+- Apply PR2795 to detect changes in system files between backup
+  and rescue image
+- Apply PR2808 to exclude dev/watchdog* from recovery system
+- Backport upstream PRs 2827 and 2839 to pass -y to lvcreate instead of one "y"
+  on stdin
+- Apply PR2811 to add the PRE/POST_RECOVERY_COMMANDS directives
+- Recommend dosfstools on x86 and aarch64, needed for EFI System Partition
+
 * Sun Feb 27 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-4
 - Apply PR2675 to fix leftover temp dir bug (introduced in backported PR2625)
 - Apply PR2603 to ignore unused PV devices
