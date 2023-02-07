@@ -3,7 +3,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.6
-Release:    7%{?dist}
+Release:    8%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -30,6 +30,9 @@ Patch48: rear-bz2111059.patch
 Patch49: pxe-rsync-output.patch
 Patch50: rear-bz2119501.patch
 Patch51: rear-bz2120736.patch
+Patch52: rear-bz2091163.patch
+Patch53: rear-bz2130945.patch
+Patch54: rear-bz2131946.patch
 
 ### Dependencies on all distributions
 BuildRequires:   asciidoc
@@ -148,6 +151,9 @@ fi
 %patch49 -p1
 %patch50 -p1
 %patch51 -p1
+%patch52 -p1
+%patch53 -p1
+%patch54 -p1
 
 echo "30 1 * * * root test -f /var/lib/rear/layout/disklayout.conf && /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -181,6 +187,11 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Sun Jan 15 2023 Pavel Cahyna <pcahyna@redhat.com> - 2.6-8
+- Apply PR2903 to protect against colons in pvdisplay output
+- Apply PR2873 to fix initrd regeneration on s390x
+- Apply PR2431 to migrate XFS configuration files
+
 * Wed Aug 24 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-7
 - Avoid stderr message about irrelevant broken links
 - Changes for NetBackup (NBU) 9.x support
