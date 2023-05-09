@@ -3,7 +3,7 @@
 
 Name: rear
 Version: 2.6
-Release: 15%{?dist}
+Release: 17%{?dist}
 Summary: Relax-and-Recover is a Linux disaster recovery and system migration tool
 URL: http://relax-and-recover.org/
 License: GPLv3
@@ -40,6 +40,10 @@ Patch49: rsync-output.patch
 Patch50: rear-bz2119501.patch
 Patch51: rear-bz2120736.patch
 Patch52: rear-bz2117937.patch
+Patch53: rear-bz2091163.patch
+Patch54: rear-bz2130945.patch
+Patch55: rear-bz2131946.patch
+Patch56: s390-no-clobber-disks.patch
 
 # rear contains only bash scripts plus documentation so that on first glance it could be "BuildArch: noarch"
 # but actually it is not "noarch" because it only works on those architectures that are explicitly supported.
@@ -61,6 +65,11 @@ Recommends: dosfstools
 Requires:   /usr/sbin/ofpathname
 # Needed to make PowerVM LPARs bootable
 Requires:   /usr/sbin/bootlist
+%endif
+%ifarch s390x
+# Contain many utilities for working with DASDs
+Requires:   s390utils-base
+Requires:   s390utils-core
 %endif
 # In the end this should tell the user that rear is known to work only on ix86 x86_64 ppc ppc64 ppc64le ia64
 # and on ix86 x86_64 syslinux is explicitly required to make the bootable ISO image
@@ -160,6 +169,15 @@ install -m 0644 %{SOURCE3} %{buildroot}%{_docdir}/%{name}/
 
 #-- CHANGELOG -----------------------------------------------------------------#
 %changelog
+* Wed Feb 22 2023 Pavel Cahyna <pcahyna@redhat.com> - 2.6-17
+- Backport PR2943 to fix s390x dasd formatting
+- Require s390utils-{core,base} on s390x
+
+* Sun Jan 15 2023 Pavel Cahyna <pcahyna@redhat.com> - 2.6-16
+- Apply PR2903 to protect against colons in pvdisplay output
+- Apply PR2873 to fix initrd regeneration on s390x
+- Apply PR2431 to migrate XFS configuration files
+
 * Thu Aug 25 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.6-15
 - Exclude /etc/lvm/devices from the rescue system to work around a segfault
   in lvm pvcreate
