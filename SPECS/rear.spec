@@ -2,7 +2,7 @@
 Summary:    Relax-and-Recover is a Linux disaster recovery and system migration tool
 Name:       rear
 Version:    2.4
-Release:    16%{?dist}
+Release:    17%{?dist}
 License:    GPLv3
 Group:      Applications/File
 URL:        http://relax-and-recover.org/
@@ -28,6 +28,7 @@ Patch22: rear-bz1692575.patch
 Patch23: rear-sfdc02343208.patch
 Patch24: rear-bz1726043.patch
 Patch25: rear-bz1842984-skip-longhorn.patch
+Patch28: rear-bz1882060.patch
 Patch30: rear-sfdc02772301.patch
 Patch31: rear-bz1945869.patch
 Patch32: rear-bz1958247.patch
@@ -36,6 +37,7 @@ Patch35: rear-bz1983013.patch
 Patch38: rear-bz1983000.patch
 Patch39: rear-pr2675.patch
 Patch42: rear-bz2061521.patch
+Patch54: rear-bz2131948.patch
 
 ExcludeArch: s390x
 ExcludeArch: s390
@@ -147,6 +149,7 @@ fi
 %patch23 -p1
 %patch24 -p1
 %patch25 -p1
+%patch28 -p1
 %patch30 -p1
 %patch31 -p1
 %patch32 -p1
@@ -155,6 +158,7 @@ fi
 %patch38 -p1
 %patch39 -p1
 %patch42 -p1
+%patch54 -p1
 
 echo "30 1 * * * root /usr/sbin/rear checklayout || /usr/sbin/rear mkrescue" >rear.cron
 
@@ -189,6 +193,11 @@ TZ=UTC %{__make} -C doc
 %{_sbindir}/rear
 
 %changelog
+* Mon Jun 19 2023 Pavel Cahyna <pcahyna@redhat.com> - 2.4-17
+- Apply PR2431 to migrate XFS configuration files
+- Fix typo in default.conf
+  Resolves: #1882060
+
 * Tue Apr 26 2022 Pavel Cahyna <pcahyna@redhat.com> - 2.4-16
 - Apply upstream PR2237 to include multipath disks in backup
 
